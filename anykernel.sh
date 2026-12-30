@@ -4,13 +4,13 @@
 ### AnyKernel setup
 # global properties
 properties() { '
-kernel.string=Aurora-Kernel
+kernel.string=Umbra-Kernel
 do.devicecheck=1
 do.modules=0
 do.systemless=1
 do.cleanup=1
 do.cleanuponabort=0
-device.name1=sanders
+device.name1=
 supported.versions=
 '; } # end properties
 
@@ -20,11 +20,14 @@ IS_SLOT_DEVICE=auto;
 RAMDISK_COMPRESSION=auto;
 PATCH_VBMETA_FLAG=auto;
 
-# Sanders uses the legacy Android header.  Its DT field is a Qualcomm QCDT
-# table, optionally carried by the package as `dt` (or `dt.img`); ak3-core
-# copies it to `extra` when repacking the boot image.  If no QCDT file is
-# present in the package, installation continues using the existing boot DT
-# (or appended DTB in the kernel image).
+# One script for the MSM8953 Motorola devices. The build fills in device.name1
+# and supported.versions, so a package only installs on the device it was built
+# for; with the name left empty the installation aborts.
+#
+# sanders uses the legacy Android header, whose DT field is a Qualcomm QCDT
+# table carried by the package as `dt` (or `dt.img`); ak3-core copies it to
+# `extra` when repacking the boot image. deen takes its DTBs appended to
+# Image.gz-dtb and ships no QCDT.
 # import functions/variables and setup patching - see for reference (DO NOT REMOVE)
 . tools/ak3-core.sh;
 
@@ -37,10 +40,10 @@ for f in "$AKHOME/dt" "$AKHOME/dt.img"; do
 done;
 
 if [ -n "$qcdt" ]; then
-  [ "$(od -An -tc -N4 "$qcdt" | tr -d '[:space:]')" = "QCDT" ] || abort "Invalid Sanders QCDT file ($(basename "$qcdt")).";
-  ui_print " - Found Sanders QCDT ($(basename "$qcdt"))";
+  [ "$(od -An -tc -N4 "$qcdt" | tr -d '[:space:]')" = "QCDT" ] || abort "Invalid QCDT file ($(basename "$qcdt")).";
+  ui_print " - Found QCDT ($(basename "$qcdt"))";
 else
-  ui_print " - No Sanders QCDT found, continuing without it...";
+  ui_print " - No QCDT in this package";
 fi;
 
 # boot install
